@@ -29,7 +29,8 @@ header: false
 </div>
 
 <div class="robot-actions">
-<a class="robot-button robot-button-primary" href="/resume/">查看个人简历</a>
+<a class="robot-button robot-button-primary" href="/learn/">进入学习空间 →</a>
+<a class="robot-button" href="/resume/">查看个人简历</a>
 <a class="robot-button" href="/notes/">浏览技术笔记</a>
 <a class="robot-button" href="https://github.com/dongz803" target="_blank" rel="noopener">GitHub</a>
 </div>

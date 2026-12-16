@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="358" height="200" viewBox="0 0 358 200">
+  <title>车臂协同学习示意图</title>
+  <defs>
+    <linearGradient id="link" x2="1" y2=".25">
+      <stop stop-color="#82a9de"/><stop offset=".45" stop-color="#e0f1ff"/><stop offset="1" stop-color="#b7dbff"/>
+    </linearGradient>
+    <linearGradient id="body" x2=".9" y2="1">
+      <stop stop-color="#6294cd"/><stop offset="1" stop-color="#215383"/>
+    </linearGradient>
+    <g id="pivot" stroke="#d6eeff" stroke-width="1.5">
+      <circle r="14" fill="#295584"/><circle r="9" fill="#7ed6f6"/><circle r="5" fill="#215785"/>
+    </g>
+    <g id="wheel" stroke="#9cc7f4" stroke-width="1.3"><circle r="10" fill="#0f254b"/><circle r="5" fill="#39659a"/></g>
+  </defs>
+  <g stroke="#9edfff" fill="none" opacity=".45">
+    <path d="M26 181h316M73 186l61-25h126l58 25M54 190h266" opacity=".45"/>
+    <path d="M49 125a111 111 0 0 1 211-55M95 103a65 65 0 0 1 98-63M225 110h90m-46-61v111" stroke-dasharray="5 5"/>
+    <path d="M54 91h10m-5-5v10m236-51h10m-5-5v10M71 38h8m-4-4v8"/>
+  </g>
+  <ellipse cx="147" cy="182" rx="93" ry="6" fill="#061837" opacity=".36"/>
+  <g stroke="#cbe7ff" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M94 148l14-8h80l15 8-3 20H96Z" fill="url(#body)"/>
+    <rect x="91" y="148" width="114" height="22" rx="6" fill="#254571"/>
+    <path d="M101 155h20m-20 5h13m43 0h35" opacity=".66"/>
+    <path d="M128 142l4-27h32l4 27Z" fill="url(#link)"/>
+    <path d="M121 142h53v6h-53Z" fill="#4276ab"/>
+    <use href="#wheel" x="113" y="171"/><use href="#wheel" x="181" y="171"/>
+    <path d="M137 118 101 59q-5-9 3-14l5-3q7-4 13 6l36 60Z" fill="url(#link)"/>
+    <path d="m118 61 28 46m-21-40 3-2" stroke="#385d8d" stroke-width="2"/>
+    <path d="M109 42q-8 9 3 19l100-24-4-20Z" fill="url(#link)"/>
+    <path d="m129 50 70-17" stroke="#497aaa" stroke-width="2.5"/>
+    <use href="#pivot" x="148" y="113"/><use href="#pivot" x="112" y="52"/>
+    <path d="M216 20l56 41-10 15-59-41z" fill="url(#link)"/>
+    <path d="m224 38 31 22" stroke="#3d6b9c" stroke-width="2"/>
+    <use href="#pivot" x="211" y="28"/>
+    <path d="M259 68h20v23h-20z" fill="#537fae"/>
+    <use href="#pivot" transform="translate(269 68) scale(.8)"/>
+    <rect x="253" y="88" width="32" height="9" rx="3" fill="#addbf9"/>
+    <path d="m258 99-10 12 4 15 4-2-2-12 10-12m16-1 10 12-4 15-4-2 2-12-10-12" fill="#336699"/>
+  </g>
+  <g stroke="#72efdc" stroke-width="1.4" stroke-linejoin="round">
+    <path d="m269 111 12 6v15l-12 7-12-7v-15z" fill="#208996"/>
+    <path d="m257 117 12 6 12-6-12-6z" fill="#62ddce"/><path d="M269 123v16" stroke="#b1fae9"/>
+    <path d="m257 143v18m24-18v18m-12-16v17" stroke-dasharray="3 4" opacity=".85"/>
+    <path d="m269 160 17 8-17 9-17-9z" fill="#25b7a8" fill-opacity=".28"/>
+  </g>
+</svg>

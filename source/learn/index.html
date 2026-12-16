@@ -1,0 +1,47 @@
+---
+title: 学习空间
+description: 机械臂控制、车臂协同、强化学习与 VLA 的分周计划和开源项目，支持个人学习进度和本地笔记。
+layout: page
+comments: false
+header: false
+toc:
+  enable: false
+---
+<link rel="stylesheet" href="/learn/style.css">
+<div id="study" lang="zh-CN">
+  <header class="study-cover">
+    <div class="study-graphic" aria-hidden="true"></div>
+    <div class="cover-content">
+      <h1>学习空间</h1>
+      <label class="plan-choice"><span class="visually-hidden">切换学习计划</span><select id="study-plan"></select><span aria-hidden="true">⌄</span></label>
+      <div class="study-stats"><span id="study-pct"></span><span id="study-progress"></span></div>
+      <progress id="study-bar" aria-label="当前计划进度" max="1" value="0"></progress>
+    </div>
+  </header>
+  <nav class="study-nav" aria-label="学习空间">
+    <button type="button" data-page="weeks" aria-pressed="true">学习计划</button>
+    <button type="button" data-page="repos" aria-pressed="false">开源项目</button>
+    <button type="button" data-page="notes" aria-pressed="false">我的笔记</button>
+    <button type="button" id="study-backup" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" stroke-linejoin="round" stroke-linecap="round"/></svg>备份</button>
+  </nav>
+  <div id="study-message" role="alert" hidden></div>
+  <section id="study-view" class="study-view">
+    <p>正在载入学习计划…</p>
+    <noscript>请启用 JavaScript 查看学习计划。也可以先阅读<a href="/arm/">机械臂笔记</a>或<a href="https://hrl.boyuai.com/">《动手学强化学习》</a>。</noscript>
+  </section>
+  <div class="study-privacy">进度与笔记只保存在当前浏览器。换设备或清理浏览器前，请先导出备份。</div>
+  <dialog id="study-dialog" aria-labelledby="backup-title">
+    <h2 id="backup-title">备份与恢复</h2>
+    <p>备份包含两套计划的进度、个人任务和笔记。文件由你保管，不会上传至网站。</p>
+    <div class="actions">
+      <button id="save-json" class="primary">导出完整备份</button>
+      <button id="save-md" class="outline">导出 Markdown 笔记</button>
+    </div>
+    <hr>
+    <label for="read-json">从 JSON 备份恢复</label>
+    <input id="read-json" type="file" accept=".json,application/json">
+    <div role="status" id="read-info"></div>
+    <div class="actions end"><button id="close-dialog" class="outline">关闭</button><button id="restore-json" class="primary" hidden>确认替换本地记录</button></div>
+  </dialog>
+</div>
+<script type="module" src="/learn/study.js"></script>

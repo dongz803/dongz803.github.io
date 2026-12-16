@@ -3,6 +3,7 @@ darkmode: true
 
 menu:
   home: / || fa fa-home
+  learn: /learn/ || fa fa-graduation-cap
   resume: /resume/ || fa fa-id-card
   chassis: /chassis/ || fa fa-car
   arm: /arm/ || fa fa-robot
