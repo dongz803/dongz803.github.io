@@ -1,0 +1,145 @@
+<link rel="stylesheet" href="/learn/style.css?v=2">
+<div id="study" lang="zh-CN" data-plan="<%= plan.id %>" data-lesson="<%= lesson?.id %>">
+  <header class="study-cover">
+    <div class="study-graphic" aria-hidden="true"></div>
+    <div class="cover-content">
+      <h1><a href="/learn/">学习空间</a></h1>
+      <p>从强化学习出发，练习抓取与插入，再进阶到 VLA。</p>
+    </div>
+  </header>
+  <nav class="study-nav" aria-label="学习空间">
+    <button type="button" data-page="weeks" aria-pressed="true">学习计划</button>
+    <button type="button" data-page="repos" aria-pressed="false">开源项目</button>
+    <button type="button" data-page="notes" aria-pressed="false">我的笔记</button>
+    <button type="button" id="study-backup" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" stroke-linejoin="round" stroke-linecap="round"/></svg>备份</button>
+  </nav>
+  <div id="study-message" role="alert" hidden></div>
+  <noscript>可以直接阅读全部导读。请启用 JavaScript 以保存任务和笔记。</noscript>
+  <section id="study-view" class="week-layout">
+    <aside class="week-rail">
+      <details class="directory" open>
+        <summary>学习目录<span aria-hidden="true">⌄</span></summary>
+        <nav class="route-list" aria-label="学习路线">
+          <% for (const p of plans) { %>
+            <a href="<%= p.path %>" <% if (p === plan) { %>aria-current="<%= lesson ? 'true' : 'page' %>"<% } %>><%= p.short %><span aria-hidden="true">→</span></a>
+          <% } %>
+        </nav>
+        <nav class="week-rows" aria-label="<%= plan.unit === '章' ? '章节目录' : '每周安排' %>">
+          <% for (const group of plan.groups) { %>
+            <details class="directory-group" <%= group.items.includes(lesson || plan.lessons[0]) ? 'open' : '' %>>
+              <summary><%= group.name %><small><%= group.range %></small></summary>
+              <% for (const item of group.items) { %>
+                <a data-row="<%= item.id %>" href="<%= item.url %>" <% if (item === lesson) { %>aria-current="page"<% } %>>
+                  <span class="week-no"><%= String(item.index + 1).padStart(2,'0') %></span><span><%= item.short %></span>
+                </a>
+              <% } %>
+            </details>
+          <% } %>
+        </nav>
+      </details>
+    </aside>
+    <div class="week-main">
+      <% if (contents) { %>
+        <div class="week-jump"><a href="/learn/">← 学习安排</a></div>
+        <h2>动手学强化学习 · 全书目录</h2>
+        <% for (const group of plan.groups) { %>
+          <div class="subhead"><h3><%= group.name %></h3></div>
+          <% for (const item of group.items) { %>
+            <a class="contents-entry" href="<%= item.url %>"><span><%= item.label %>　<%= item.title %></span><small><%= item.focus %> →</small></a>
+          <% } %>
+        <% } %>
+      <% } else if (!lesson) { %>
+        <div class="eyebrow"><%= plan.tag %></div>
+        <h2><%= plan.title %></h2>
+        <p class="goal"><%= plan.intro %></p>
+        <div class="actions start-links">
+          <a id="start" class="primary" href="<%= plan.lessons[0].url %>">开始第 1 <%= plan.unit %> →</a>
+          <% if (plan.id === 'rl') { %>
+            <a href="/learn/rl/">全书目录</a>
+            <a href="https://hrl.boyuai.com/" target="_blank" rel="noopener noreferrer">在线教材 ↗</a>
+            <a href="https://github.com/boyu-ai/Hands-on-RL" target="_blank" rel="noopener noreferrer">配套仓库 ↗</a>
+          <% } %>
+        </div>
+        <h3 class="path-title">学习安排</h3>
+        <div class="milestones">
+          <% for (const group of plan.groups) { %>
+            <section>
+              <div class="range">第 <%= group.range %> · <%= group.name %></div>
+              <h3><a href="<%= group.items[0].url %>"><%= group.title %> →</a></h3>
+              <p><%= group.goal %></p>
+            </section>
+          <% } %>
+        </div>
+        <section class="study-tip"><h3>建议节奏</h3><p><%= plan.tip %></p></section>
+        <div class="follow">其他路线
+        <% for (const p of plans.filter(p => p !== plan)) { %>
+          <a href="<%= p.path %>"><%= p.title %> →</a>
+        <% } %>
+        </div>
+      <% } else {
+           const prev = plan.lessons[lesson.index - 1], next = plan.lessons[lesson.index + 1];
+           const read = lesson.reading;
+      %>
+        <div class="week-jump">
+          <a href="<%= plan.path %>">← <%= plan.title %></a>
+          <a href="#week-note" class="write-link">写笔记 ↓</a>
+        </div>
+        <div class="eyebrow"><%= lesson.label %><%= lesson.focus ? ' · ' + lesson.focus : '' %></div>
+        <h2 id="week-heading"><%= lesson.title %></h2>
+        <p class="goal"><%= lesson.goal %></p>
+        <% if (read) { %>
+          <div class="reading"><% if (lesson.sections) { %><span>建议阅读 <%= lesson.sections %> 节</span><% } %>
+          <a href="<%= read[1] %>" <% if (read[1].startsWith('https:')) { %>target="_blank" rel="noopener noreferrer"<% } %>><%= read[0] %> ↗</a></div>
+        <% } %>
+        <section class="explanation"><h3>核心知识</h3><p><%= lesson.knowledge %></p></section>
+        <section class="study-tip"><h3>联系机械臂任务</h3><p><%= lesson.example %></p></section>
+        <% if (lesson.id === 'rl-01') { %>
+        <section id="align-demo" hidden>
+          <div class="subhead"><h3>试一试 · 让夹爪对中</h3><button id="restart">重新开始</button></div>
+          <div class="track" aria-hidden="true"><% for (let i = -6; i <= 6; i++) { %><span><%= i %></span><% } %></div>
+          <div class="actions">
+            <button class="outline" data-move="-1">← 左移</button><button class="outline" data-move="1">右移 →</button>
+            <span id="demo-status" role="status"></span>
+          </div>
+          <p>蓝色是夹爪位置，绿色是目标。偏差等于目标减去当前位置。到零、越界或走满 15 步结束，越界额外扣 10 分。</p>
+        </section>
+        <% } %>
+        <div class="quiz">
+          <h3>自测</h3><p><%= lesson.question %></p>
+          <details><summary>查看参考答案</summary><p><%= lesson.answer %></p></details>
+        </div>
+        <div id="practice">
+          <div class="subhead"><h3>动手练习</h3><span id="week-count"></span></div>
+          <div class="task-list"><% for (const t of lesson.tasks) { %><div class="task"><%= t %></div><% } %></div>
+          <details class="add-task"><summary>＋ 添加任务</summary>
+            <form id="personal-form"><input type="text" id="personal-task" autocomplete="off" placeholder="写下要补充的任务" aria-label="新任务" maxlength="150" required><button type="submit" class="primary">添加</button></form>
+          </details>
+          <div class="subhead"><h3>相关开源项目</h3></div>
+          <div class="repo-pills"></div>
+          <div class="subhead"><h3><label for="week-note">本<%= plan.unit %>笔记</label></h3><span id="save-state" role="status"></span></div>
+          <textarea id="week-note" rows="5" placeholder="记录你的理解、实验结果或还没想通的问题…" spellcheck="false"></textarea>
+        </div>
+        <div class="lesson-links">
+          <a href="<%= prev?.url || plan.path %>">← <%= prev ? prev.short : '计划总览' %></a>
+          <a href="<%= next?.url || plan.path %>"><%= next ? next.short : '返回计划' %> →</a>
+        </div>
+      <% } %>
+    </div>
+  </section>
+  <section id="study-panel" hidden></section>
+  <div class="study-privacy">进度与笔记只保存在当前浏览器。换设备或清理浏览器前，请先导出备份。</div>
+  <dialog id="study-dialog" aria-labelledby="backup-title">
+    <h2 id="backup-title">备份与恢复</h2>
+    <p>备份包含全部课程的进度、个人任务和笔记。文件由你保管，不会上传至网站。</p>
+    <div class="actions">
+      <button id="save-json" class="primary">导出完整备份</button>
+      <button id="save-md" class="outline">导出 Markdown 笔记</button>
+    </div>
+    <hr>
+    <label for="read-json">从 JSON 备份恢复</label>
+    <input id="read-json" type="file" accept=".json,application/json">
+    <div role="status" id="read-info"></div>
+    <div class="actions end"><button id="close-dialog" class="outline">关闭</button><button id="restore-json" class="primary" hidden>确认替换本地记录</button></div>
+  </dialog>
+</div>
+<script type="module" src="/learn/study.js?v=2"></script>

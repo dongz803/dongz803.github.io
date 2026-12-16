@@ -1,24 +1,23 @@
-import { plans, projects } from './plans.js';
+import { plans } from './catalog.js?v=2';
+import { projects } from './plans.js?v=2';
 
 const root = document.querySelector('#study');
 const $ = selector => root.querySelector(selector);
-const view = $('#study-view');
+const view = $('#study-panel');
 const key = 'keep-learning.study.v1';
 const tabs = [...root.querySelectorAll('[data-page]')];
 const escapeText = value => String(value).replace(/[&<>"']/g, c => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 }[c]));
 const planList = Object.entries(plans);
-const weeks = planList.flatMap(([plan, {weeks}]) => weeks.map(
-  ([id, short, title, goal, tasks, refs, reading], index) =>
-    ({id, short, title, goal, tasks, refs, reading, plan, index})
-));
+const weeks = planList.flatMap(([,p]) => p.weeks);
 const lookup = new Map(weeks.map(w => [w.id, w]));
-const currentWeeks = () => weeks.filter(w => w.plan === state.plan);
-const currentWeek = () => lookup.get(state.at[state.plan]);
+const lesson = lookup.get(root.dataset.lesson);
+// Keep the retired lessons out of the syllabus without discarding old backups.
+const archive = new Map([['jacobian','原控制计划 · 第 1 周'], ['servo','原控制计划 · 第 2 周']]);
 const initial = () => ({
-  version: 1, plan: 'control',
-  at: Object.fromEntries(planList.map(([id,p]) => [id,p.weeks[0][0]])),
+  version: 2, plan: 'rl',
+  at: Object.fromEntries(planList.map(([id,p]) => [id,p.weeks[0].id])),
   entries: {}
 });
 const blank = () => ({done:[], extra:[], note:'', edited:0});
@@ -33,18 +32,22 @@ const extraCount = s => Object.values(s.entries).reduce((n,e) => n + e.extra.len
 function validate(data) {
   function check(ok) { if (!ok) throw new Error('备份内容不完整或版本不兼容。'); }
   const clean = initial();
-  check(data?.version === 1 && Object.hasOwn(plans,data.plan) && typeof data.plan === 'string');
-  clean.plan = data.plan;
+  const legacy = data?.version === 1;
+  check((legacy || data?.version === 2) && typeof data.plan === 'string' && Object.hasOwn(plans,data.plan));
+  clean.plan = legacy ? 'rl' : data.plan;
   for (const [id] of planList) {
-    check(lookup.get(data.at?.[id])?.plan === id);
-    clean.at[id] = data.at[id];
+    if (legacy && id === 'rl') continue;
+    const at = data.at?.[id];
+    if (id === 'control' && archive.has(at)) continue;
+    check(lookup.get(at)?.plan === id);
+    clean.at[id] = at;
   }
   check(data.entries && typeof data.entries === 'object' && !Array.isArray(data.entries));
   for (const [id, e] of Object.entries(data.entries)) {
     const w = lookup.get(id);
-    check(w && typeof e?.note === 'string' && Number.isSafeInteger(e.edited) && e.edited >= 0 && e.edited < 8640000000000000);
+    check((w || archive.has(id)) && typeof e?.note === 'string' && Number.isSafeInteger(e.edited) && e.edited >= 0 && e.edited < 8640000000000000);
     check(Array.isArray(e.extra) && Array.isArray(e.done));
-    const ids = new Set(w.tasks.map((_,i) => 't'+i));
+    const ids = new Set((w?.tasks || [0,1,2]).map((_,i) => 't'+i));
     const extra = e.extra.map(t => {
       check(typeof t?.id === 'string' && /^u[a-z0-9-]{1,65}$/.test(t.id) && !ids.has(t.id));
       check(typeof t.title === 'string' && t.title.trim() && t.title.length <= 150);
@@ -111,101 +114,70 @@ window.addEventListener('storage', event => {
   }
 });
 
-const label = w => '第 ' + (w.index + 1) + ' 周';
-const jump = (w, text) => `<button type="button" data-week="${w.id}" class="jump">${text} ↗</button>`;
+const jump = (w, text) => `<a href="${w.url}" class="jump">${text} →</a>`;
 const external = (url, text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${text} <span aria-hidden="true">↗</span></a>`;
 const repoLink = id => external('https://github.com/'+projects[id][1], projects[id][0]);
-const counter = w => entry(w).done.length + ' / ' + tasks(w).length;
-
-$('#study-plan').innerHTML = planList.map(([id,p]) =>
-  `<option value="${id}">${p.title} · ${p.weeks.length} 周</option>`).join('');
-$('#study-plan').onchange = e => {
-  state.plan = e.target.value;
-  persist();
-  page = 'weeks';
-  render();
-};
-function stats() {
-  const list = currentWeeks();
-  const count = list.reduce((n,w) => n + entry(w).done.length,0);
-  const total = list.reduce((n,w) => n + tasks(w).length,0);
-  $('#study-pct').textContent = (count === total ? 100 : Math.floor(100*count/total)) + '%';
-  $('#study-progress').textContent = count + ' / ' + total + ' 项已完成';
-  $('#study-bar').max = total;
-  $('#study-bar').value = count;
-  if (page !== 'weeks') return;
-  const current = currentWeek();
-  $('#week-count').textContent = counter(current) + ' 项';
-  for (const w of list) {
-    const btn = view.querySelector('[data-row="' + w.id + '"]');
-    btn.classList.toggle('finished', entry(w).done.length === tasks(w).length);
-    btn.querySelector('small').textContent = counter(w);
-    btn.setAttribute('aria-label', label(w)+' '+w.short+' 已完成 '+counter(w));
+function updateDirectory() {
+  for (const a of root.querySelectorAll('[data-row]')) {
+    const w = lookup.get(a.dataset.row);
+    const record = state.entries[w.id];
+    const finished = record && record.done.length === w.tasks.length + record.extra.length;
+    a.classList.toggle('finished', Boolean(finished));
+    a.setAttribute('aria-label', w.label + ' ' + w.short + (finished ? ' 已完成' : ''));
   }
-  $('#week-picker').innerHTML = list.map(w =>
-    `<option value="${w.id}">${label(w)} · ${w.short}（${counter(w)}）</option>`).join('');
-  $('#week-picker').value = current.id;
-}
-
-function go(id, focusNote = false) {
-  const w = lookup.get(id);
-  state.plan = w.plan;
-  state.at[w.plan] = w.id;
-  page = 'weeks';
-  persist();
-  render();
-  if (focusNote) {
-    $('#week-note').focus({preventScroll:true});
-    $('#week-note').scrollIntoView({block:'center'});
-  } else {
-    const anchor = $('.study-nav');
-    if (anchor.getBoundingClientRect().top < 0) anchor.scrollIntoView({block:'start'});
-    $('#week-heading').focus({preventScroll:true});
+  const start = $('#start');
+  if (start) {
+    const next = lookup.get(state.at[root.dataset.plan]);
+    start.href = next.url;
+    start.textContent = (state.entries[next.id] ? '继续学习 · ' : '开始') + next.label + ' →';
   }
 }
-
-function renderWeek() {
-  const w = currentWeek();
-  const e = entry(w);
-  const list = currentWeeks();
-  const weekButton = (i, title) => `<button class="arrow" type="button" ${list[i] ? 'data-week="'+list[i].id+'"' : 'disabled'} aria-label="${title}">${i<w.index?'←':'→'}</button>`;
-  view.innerHTML = `<div class="week-layout">
-    <aside class="week-rail">
-      <div class="rail-title">每周安排</div>
-      <div class="week-rows">${list.map(item => `<button type="button" data-row="${item.id}" data-week="${item.id}" ${w===item?'aria-current="step"':''}>
-        <span class="week-no">${String(item.index+1).padStart(2,'0')}</span><span>${item.short}</span><small></small></button>`).join('')}</div>
-    </aside>
-    <div class="week-main">
-      <div class="week-jump">
-        <span class="week-label">${label(w)}<span> / ${list.length}</span></span>
-        <select id="week-picker" aria-label="选择周次"></select>
-        <div class="actions">${weekButton(w.index-1,'上一周')}${weekButton(w.index+1,'下一周')}</div>
-      </div>
-      <h2 id="week-heading" tabindex="-1">${w.title}</h2>
-      <p class="goal">${w.goal}</p>
-      <div class="subhead"><h3>本周任务</h3><span id="week-count"></span></div>
-      <div class="task-list">${tasks(w).map(t =>
-        `<div class="task"><label><input type="checkbox" data-task="${t.id}" ${e.done.includes(t.id)?'checked':''}><span>${escapeText(t.title)}</span></label>
-        ${t.id.startsWith('u')?`<button type="button" class="remove-task" data-remove="${t.id}" aria-label="删除个人任务">×</button>`:''}</div>`).join('')}</div>
-      <details class="add-task"><summary>＋ 添加任务</summary>
-        <form id="personal-form"><input type="text" id="personal-task" autocomplete="off" placeholder="写下要补充的任务" aria-label="新任务" maxlength="150" required><button type="submit" class="primary">添加</button></form>
-      </details>
-      <div class="resources">
-        <div class="subhead"><h3>相关开源项目</h3>${w.reading ? external(w.reading[1],w.reading[0]):''}</div>
-        <div class="repo-pills">${w.refs.map(repoLink).join('')}</div>
-      </div>
-      <div class="subhead"><h3><label for="week-note">本周笔记</label></h3><span id="save-state" role="status"></span></div>
-      <textarea id="week-note" rows="5" placeholder="记录学到的方法、实验结果和下一步想解决的问题…" spellcheck="false"></textarea>
-    </div></div>`;
-  $('#week-picker').onchange = event => go(event.target.value);
+function saveLesson() {
+  state.plan = lesson.plan;
+  state.at[lesson.plan] = lesson.id;
+  persist();
+}
+function renderTasks() {
+  const e = entry(lesson);
+  const list = tasks(lesson);
+  $('#week-count').textContent = e.done.length + ' / ' + list.length + ' 项';
+  $('.task-list').innerHTML = list.map(t =>
+    `<div class="task"><label><input type="checkbox" data-task="${t.id}" ${e.done.includes(t.id)?'checked':''}><span>${escapeText(t.title)}</span></label>
+    ${t.id.startsWith('u')?`<button type="button" class="remove-task" data-remove="${t.id}" aria-label="删除个人任务">×</button>`:''}</div>`).join('');
+  updateDirectory();
+}
+function renderLesson() {
+  const e = entry(lesson);
+  renderTasks();
+  $('.repo-pills').innerHTML = lesson.refs.map(repoLink).join('');
+  $('.task-list').onchange = event => {
+    const box = event.target;
+    if (!box.matches('input[data-task]')) return;
+    const done = new Set(e.done);
+    if (box.checked) done.add(box.dataset.task);
+    else done.delete(box.dataset.task);
+    e.done = [...done];
+    saveLesson();
+    $('#week-count').textContent = e.done.length + ' / ' + tasks(lesson).length + ' 项';
+    updateDirectory();
+  };
+  $('.task-list').onclick = event => {
+    const id = event.target.closest('[data-remove]')?.dataset.remove;
+    if (!id || !window.confirm('删除这一项个人任务及其完成记录？')) return;
+    e.extra = e.extra.filter(t => t.id !== id);
+    e.done = e.done.filter(t => t !== id);
+    saveLesson();
+    renderTasks();
+  };
   $('#personal-form').onsubmit = event => {
     event.preventDefault();
     const input = $('#personal-task');
     const title = input.value.trim();
     if (!title) { input.focus(); return; }
     e.extra.push({id:'u'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2), title});
-    persist();
-    render();
+    input.value = '';
+    saveLesson();
+    renderTasks();
   };
   const note = $('#week-note');
   note.value = e.note;
@@ -215,7 +187,7 @@ function renderWeek() {
   note.oninput = () => {
     e.note = note.value;
     e.edited = Date.now();
-    persist();
+    saveLesson();
     status();
   };
 }
@@ -240,7 +212,7 @@ function renderProjects() {
         const found = related.filter(w=>w.plan===p);
         if (!found.length) return '';
         const target = found.find(w => w.id === state.at[p]) || found[0];
-        return jump(target, (p==='control'?'近期':'长期')+' · '+label(target));
+        return jump(target, ({rl:'教材', control:'车臂', long:'实践'})[p]+' · '+target.label);
       });
       return `<article class="repo-item"><div class="subhead"><h3>${repoLink(id)}</h3><span>${group}</span></div>
         <div class="origin-name">${repo}</div><p>${summary}</p><div class="actions">${refs.join('')}</div></article>`;
@@ -251,66 +223,98 @@ function renderProjects() {
   apply();
 }
 function renderNotes() {
-  view.innerHTML = `<div class="filters">${searchBox('搜索两套计划的笔记')}<button class="primary" id="write-note">写本周笔记</button></div>
-    <div class="list-meta" role="status"></div><div id="note-results"></div>`;
-  $('#write-note').onclick = () => go(currentWeek().id, true);
+  const current = lesson || lookup.get(state.at[root.dataset.plan]);
+  view.innerHTML = `<div class="filters">${searchBox('搜索章节和每周笔记')}<a class="primary" href="${current.url}#week-note" id="write-note">写笔记</a></div>
+    <div class="list-meta" role="status"></div><div id="note-results"></div><div id="old-notes"></div>`;
   function apply() {
     const query = $('.study-search').value.trim().toLowerCase();
-    const found = weeks.filter(w => entry(w).note.trim() &&
-      [plans[w.plan].title,w.title,w.short,entry(w).note].join(' ').toLowerCase().includes(query))
+    const found = weeks.filter(w => state.entries[w.id]?.note.trim() &&
+      [plans[w.plan].title,w.title,w.short,w.label,entry(w).note].join(' ').toLowerCase().includes(query))
       .sort((a,b) => entry(b).edited-entry(a).edited);
-    $('.list-meta').textContent = found.length + ' 篇周笔记';
-    $('#note-results').innerHTML = found.map(w => `<button class="note-result" data-note="${w.id}">
-      <span class="subhead"><span>${plans[w.plan].title} · ${label(w)}</span><span>${date(entry(w).edited)}</span></span>
-      <strong>${w.title}</strong><span class="excerpt">${escapeText(entry(w).note)}</span></button>`).join('')
-      || `<div class="no-records">${query ? '没有匹配的笔记。' : '每周的笔记会按最近编辑时间汇总在这里。'}</div>`;
+    const retired = [...archive].filter(([id,name]) => {
+      const e = state.entries[id];
+      return e && (e.note.trim() || e.extra.length || e.done.length) &&
+        [name, e.note, ...e.extra.map(t=>t.title)].join(' ').toLowerCase().includes(query);
+    });
+    $('.list-meta').textContent = found.length + ' 篇笔记' + (retired.length ? ' · '+retired.length+' 条历史记录' : '');
+    $('#note-results').innerHTML = found.map(w => `<a class="note-result" data-note="${w.id}" href="${w.url}#week-note">
+      <span class="subhead"><span>${plans[w.plan].title} · ${w.label}</span><span>${date(entry(w).edited)}</span></span>
+      <strong>${w.title}</strong><span class="excerpt">${escapeText(entry(w).note)}</span></a>`).join('')
+      || (retired.length ? '' : `<div class="no-records">${query ? '没有匹配的笔记。' : '在任意章节或实践周写下笔记，就能在这里按最近编辑时间查看。'}</div>`);
+    $('#old-notes').innerHTML = retired.map(([id,name]) => {
+      const e = state.entries[id];
+      return `<details class="archive"><summary>${name} · 历史记录</summary>
+        <p>已完成 ${e.done.length} 项</p>${e.extra.map(t=>`<p>${e.done.includes(t.id)?'✓':'○'} ${escapeText(t.title)}</p>`).join('')}
+        <p class="archived-text">${escapeText(e.note)}</p></details>`;
+    }).join('');
   }
   $('.study-search').oninput = apply;
   apply();
 }
 function render() {
-  $('#study-plan').value = state.plan;
   tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.page === page)));
-  if (page === 'weeks') renderWeek();
+  $('#study-view').hidden = page !== 'weeks';
+  view.hidden = page === 'weeks';
   if (page === 'repos') renderProjects();
   if (page === 'notes') renderNotes();
-  stats();
   if (page === 'weeks') {
-    const rail = $('.week-rows');
-    const row = rail.querySelector('[aria-current]');
-    if (row && rail.scrollHeight > rail.clientHeight) {
-      rail.scrollTop = row.getBoundingClientRect().top - rail.getBoundingClientRect().top - (rail.clientHeight - row.offsetHeight)/2;
-    }
+    if (lesson) renderLesson();
+    else updateDirectory();
   }
 }
 tabs.forEach(tab => tab.onclick = () => {
   page = tab.dataset.page;
   render();
 });
-view.onchange = event => {
-  if (!event.target.matches('input[data-task]')) return;
-  const box = event.target;
-  const e = entry(currentWeek());
-  const done = new Set(e.done);
-  if (box.checked) done.add(box.dataset.task);
-  else done.delete(box.dataset.task);
-  e.done = [...done];
-  persist();
-  stats();
-};
-view.onclick = event => {
-  const b = event.target.closest('button');
-  if (!b) return;
-  if (b.dataset.week) go(b.dataset.week);
-  if (b.dataset.note) go(b.dataset.note, true);
-  if (b.dataset.remove && window.confirm('删除这一项个人任务及其完成记录？')) {
-    const e = entry(currentWeek());
-    e.extra = e.extra.filter(t => t.id !== b.dataset.remove);
-    e.done = e.done.filter(id => id !== b.dataset.remove);
-    persist();
-    render();
+function focusNote() {
+  if (location.hash !== '#week-note' || !lesson) return;
+  page = 'weeks';
+  render();
+  $('#week-note').focus({preventScroll:true});
+  $('#week-note').scrollIntoView({block:'center'});
+}
+root.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (link?.hash === '#week-note' && link.pathname === location.pathname && location.hash === link.hash) {
+    focusNote();
   }
-};
+});
+window.addEventListener('hashchange', focusNote);
+// On mobile, keep the chapter contents one tap away without burying the lesson.
+const directory = $('.directory');
+let compact;
+new ResizeObserver(([size]) => {
+  const small = size.contentRect.width < 636;
+  if (small !== compact) {
+    compact = small;
+    directory.open = !small;
+  }
+}).observe(root);
+
+if ($('#align-demo')) {
+  const cells = [...root.querySelectorAll('.track span')];
+  const moves = [...root.querySelectorAll('[data-move]')];
+  let position, steps, score;
+  function move(dx) {
+    position += dx;
+    const outside = Math.abs(position) > 6;
+    const reward = -1 + (position === 0 ? 10 : outside ? -10 : 0);
+    if (dx) {
+      steps++;
+      score += reward;
+    }
+    const end = position === 0 ? '已对中' : outside ? '越界' : steps === 15 ? '已超时' : '';
+    cells.forEach((cell,i) => cell.classList.toggle('here', i === position + 6));
+    moves.forEach(button => button.disabled = Boolean(end));
+    const offset = (position < 0 ? '+' : '') + (-position);
+    $('#demo-status').textContent = (end || '偏差 '+offset)+' · '+steps+' 步'+(dx?' · 本步 '+reward:'')+' · 回报 '+score;
+  }
+  const reset = () => { position = -3; steps = score = 0; move(0); };
+  moves.forEach(button => button.onclick = () => move(Number(button.dataset.move)));
+  $('#restart').onclick = reset;
+  reset();
+  $('#align-demo').hidden = false;
+}
 
 function download(text, extension) {
   const blob = new Blob([text], {type:(extension === 'json' ? 'application/json':'text/markdown')+';charset=utf-8'});
@@ -342,8 +346,12 @@ $('#save-json').onclick = () => download(JSON.stringify(state,null,2),'json');
 $('#save-md').onclick = () => {
   const lines = ['# 学习笔记'];
   for (const w of weeks) {
-    const e = entry(w);
-    if (e.note.trim()) lines.push('## '+plans[w.plan].title+' · '+label(w)+' '+w.title, date(e.edited),e.note);
+    const e = state.entries[w.id];
+    if (e?.note.trim()) lines.push('## '+plans[w.plan].title+' · '+w.label+' '+w.title, date(e.edited),e.note);
+  }
+  for (const [id,name] of archive) {
+    const e = state.entries[id];
+    if (e?.note.trim()) lines.push('## '+name, date(e.edited),e.note);
   }
   download(lines.join('\n\n')+'\n','md');
 };
@@ -358,7 +366,7 @@ reader.onchange = async () => {
     const parsed = validate(JSON.parse(await file.text()));
     if (file !== reader.files[0]) return;
     pending = parsed;
-    info.textContent = `备份内有 ${taskCount(parsed)} 项已完成、${extraCount(parsed)} 项个人任务、${noteCount(parsed)} 篇笔记。恢复会替换当前浏览器里的两套记录，建议先导出原有备份。`;
+    info.textContent = `备份内有 ${taskCount(parsed)} 项已完成、${extraCount(parsed)} 项个人任务、${noteCount(parsed)} 篇笔记。恢复会替换当前浏览器里的全部学习记录，建议先导出原有备份。`;
     confirmImport.hidden = false;
   } catch {
     info.textContent = '无法读取。请选择由学习空间导出的有效 JSON 备份（最大 16 MB）。本地记录未改变。';
@@ -378,3 +386,5 @@ confirmImport.onclick = () => {
   dialog.close();
 };
 render();
+if (lesson && (state.at[lesson.plan] !== lesson.id || state.plan !== lesson.plan)) saveLesson();
+if (location.hash === '#week-note') requestAnimationFrame(focusNote);

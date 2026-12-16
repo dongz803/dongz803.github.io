@@ -11,7 +11,7 @@
 }
 #study *, #study *::before, #study *::after {box-sizing:border-box}
 #study [hidden] {display:none!important}
-#study :is(h1,h2,h3,p,li,form,progress,button,input,select,textarea) {padding:0; margin:0; border:0; color:inherit; font:inherit; letter-spacing:normal; text-align:left}
+#study :is(h1,h2,h3,p,li,form,button,input,select,textarea) {padding:0; margin:0; border:0; color:inherit; font:inherit; letter-spacing:normal; text-align:left}
 #study :is(button,select,summary,input[type=checkbox]) {cursor:pointer}
 #study button {background:transparent; transition:background .16s,color .16s}
 #study button[disabled] {opacity:.45; cursor:default}
@@ -25,7 +25,7 @@
 #study .study-cover {
   isolation:isolate; position:relative; overflow:hidden; border-radius:18px;
   background:linear-gradient(111deg,#12203f 3%,#193871 59%,#135672);
-  color:white; padding:27px 32px;
+  color:white; padding:22px 29px;
 }
 #study .study-cover::before {
   content:""; position:absolute; inset:0; z-index:-1; opacity:.095;
@@ -33,21 +33,12 @@
   background-size:24px 24px; mask-image:linear-gradient(90deg,transparent 10%,black 95%);
 }
 #study .study-graphic {
-  position:absolute; inset:0 0 0 auto; width:45%; z-index:-1;
+  position:absolute; inset:0 0 0 auto; width:30%; z-index:-1;
   background:url("./arm.svg") no-repeat center / contain;
 }
-#study .cover-content {max-width:min(55%,390px)}
-#study .plan-choice {display:inline-flex; align-items:center; max-width:100%; position:relative; margin:5px 0 16px}
-#study .plan-choice select {appearance:none; color:#d5ecff; font-size:15px; font-weight:500; background:transparent; padding:4px 23px 4px 0; max-width:100%}
-#study .plan-choice select:hover {color:white}
-#study .plan-choice option {background:var(--card); color:var(--ink)}
-#study .plan-choice span:last-child {position:absolute; right:1px; top:-4px; pointer-events:none; color:#9addff; font-size:20px}
-#study .study-stats {display:flex; align-items:baseline; gap:12px; font-variant-numeric:tabular-nums; font-size:13px; color:#d5e3fa}
-#study #study-pct {font-size:21px; font-weight:650; line-height:1.35; color:white}
-#study progress {display:block; width:100%; appearance:none; height:6px; overflow:hidden; border-radius:10px; background:#ffffff33; margin-top:9px}
-#study progress::-webkit-progress-bar {background:transparent}
-#study progress::-webkit-progress-value {background:#68e1cb; border-radius:10px}
-#study progress::-moz-progress-bar {background:#68e1cb}
+#study .cover-content {max-width:73%}
+#study h1 a {color:inherit}
+#study .cover-content p {font-size:14px; line-height:1.6; color:#d8eafa; margin-top:7px}
 #study .study-nav {display:flex; margin-bottom:24px; align-items:center; gap:26px; border-bottom:1px solid var(--line); scroll-margin-top:14px}
 #study .study-nav button {border-bottom:3px solid transparent; padding:19px 0 13px; margin-bottom:-1px; font-weight:600; color:var(--dim)}
 #study .study-nav button:is(:hover,[aria-pressed=true]) {color:var(--blue)}
@@ -55,31 +46,73 @@
 #study #study-backup {display:flex; align-items:center; gap:5px; margin-left:auto; font-weight:500; font-size:13px}
 #study #study-message {color:var(--warning); margin-bottom:14px; font-size:14px}
 #study .study-privacy {color:var(--dim); font-size:12px; margin-top:22px; padding-top:14px; border-top:1px solid var(--line)}
-#study .week-layout {display:grid; grid-template-columns: minmax(205px,28%) minmax(0,1fr); align-items:start; gap:30px}
-#study .week-rail {border-radius:13px; padding:15px 9px; background:var(--pale)}
-#study .rail-title {font-size:13px; font-weight:600; color:var(--dim); margin:0 10px 9px}
-#study .week-rows {display:grid; gap:3px}
-#study .week-rows button {display:grid; grid-template-columns:20px 1fr auto; align-items:center; gap:5px; padding:11px 8px; border-radius:8px; font-size:13px}
-#study .week-rows button:hover {color:var(--blue); background:var(--card)}
-#study .week-rows button[aria-current] {background:var(--tint); color:var(--blue); font-weight:650}
-#study .week-no,#study .week-rows small {font-variant-numeric:tabular-nums; font-size:12px; color:var(--dim)}
+#study .week-layout {display:grid; grid-template-columns:minmax(212px,28%) minmax(0,1fr); align-items:start; gap:32px}
+#study .week-rail {border-radius:14px; padding:15px 10px 10px; background:var(--pale); position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; scrollbar-width:thin}
+#study details {box-shadow:none; border:0; background:none; padding:0; margin:0}
+#study summary {list-style:none; padding:0; margin:0; background:none; color:var(--blue); font-size:13px; user-select:none}
+#study summary::-webkit-details-marker {display:none}
+#study .directory>summary,#study .directory-group summary {display:flex; align-items:center; padding:6px 10px; font-weight:600}
+#study .directory>summary {color:var(--dim); padding:0 9px 8px; justify-content:space-between}
+#study .directory>summary span {font-size:18px; line-height:1}
+#study .directory[open]>summary span {transform:rotate(180deg)}
+#study .route-list {border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:7px}
+#study .route-list a,#study .week-rows a {display:flex; gap:6px; align-items:center; font-size:13px; color:var(--ink); padding:9px; border-radius:8px; text-decoration:none}
+#study .route-list a {justify-content:space-between; font-size:14px; font-weight:550}
+#study .route-list a span {font-size:15px}
+#study .directory-group summary {color:var(--dim); gap:7px; padding:10px 9px}
+#study .directory-group summary::before {content:""; width:6px; height:6px; border-right:1.5px solid; border-bottom:1.5px solid; transform:rotate(-45deg); margin-right:2px}
+#study .directory-group[open] summary::before {transform:rotate(45deg) translateY(-2px)}
+#study .directory-group small {margin-left:auto; font-size:12px; font-weight:400}
+#study .directory :is(a,summary):hover {color:var(--blue); background:var(--card)}
+#study .directory a[aria-current] {background:var(--tint); color:var(--blue); font-weight:650}
+#study .week-no {flex:none; width:22px; color:var(--dim); font-size:12px; font-variant-numeric:tabular-nums}
 #study .week-rows [aria-current] .week-no {color:inherit}
 #study .finished .week-no {font-size:0}
 #study .finished .week-no::before {content:"✓"; color:var(--teal); font-weight:bold; font-size:15px}
 #study .week-main {min-width:0}
-@container learn (min-width:636px) {
-  #study .week-rows {max-height: max(410px, 68vh); overflow-y:auto; scrollbar-width:thin}
-  #study .week-rows button:focus-visible {outline-offset:-3px}
-}
-#study :is(.actions,.filters,.week-jump,.subhead,.repo-pills,#personal-form) {display:flex; align-items:center; gap:8px}
+#study .week-main :is(h2,h3) {border:none; padding:0; margin:0}
+#study .week-main h2 {font-size:25px}
+#study .week-main p {font-size:15px; line-height:1.85; color:var(--dim); margin-top:6px}
+#study .eyebrow,#study .range {font-size:13px; color:var(--blue); font-weight:600; margin:0 0 5px}
+
+#study a.primary:hover {text-decoration:none}
+#study .week-main .path-title {font-size:17px; margin-bottom:13px}
+#study .milestones {margin-left:6px; border-left:1px solid var(--line); padding:0 0 0 22px}
+#study .milestones section {position:relative; margin-bottom:21px}
+#study .milestones section::before {content:""; width:9px; height:9px; border-radius:100%; background:var(--blue); border:2px solid var(--card); box-shadow:0 0 0 1px var(--blue); position:absolute; top:6px; left:-27px}
+#study .milestones h3 a {color:var(--ink); font-size:16px}
+#study .milestones h3 a:hover {color:var(--blue)}
+#study .milestones p {margin-top:4px; font-size:14px; line-height:1.75}
+#study .study-tip {background:var(--pale); border-left:3px solid var(--teal); border-radius:0 10px 10px 0; margin-top:20px; padding:15px 18px}
+#study .study-tip h3 {color:var(--teal)}
+#study .study-tip p {font-size:14px; color:var(--ink)}
+#study .week-main .week-jump {margin-bottom:19px; flex-wrap:wrap}
+#study .week-jump .write-link {white-space:nowrap}
+#study .reading,#study .follow,#study .lesson-links {display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-top:13px; color:var(--dim); font-size:13px}
+#study .lesson-links,#study .follow {margin-top:22px; padding-top:16px; border-top:1px solid var(--line)}
+#study .lesson-links {justify-content:space-between; font-size:14px}
+#study .explanation,#study .quiz {margin-top:21px}
+#study .explanation p,#study .quiz p {color:var(--ink)}
+#study .quiz details {margin-top:6px}
+#study .quiz details p {font-size:14px; color:var(--dim)}
+#study .quiz summary,#study .archive summary {padding:4px 0; width:fit-content}
+#study :is(.quiz,.archive) summary::after {content:" ＋"}
+#study :is(.quiz,.archive) details[open] summary::after,#study .archive[open] summary::after {content:" −"}
+#study .archived-text {white-space:pre-wrap}
+#study .archive {background:var(--pale); border-radius:12px; padding:12px 18px; margin-top:10px}
+#study #week-note {scroll-margin-top:110px}
+#study #restart {color:var(--blue)}
+#study .track {display:grid; grid-template-columns:repeat(13,1fr); gap:3px; margin:11px 0}
+#study .track span {border-radius:6px; background:var(--pale); font-size:12px; text-align:center; line-height:34px; font-variant-numeric:tabular-nums}
+#study .track span:nth-child(7) {color:white; background:#007864}
+#study .track span.here {color:white; background:#2158c1}
+#study .track span.here:nth-child(7) {background:#007864; outline:2px solid var(--blue); outline-offset:1px}
+#study #demo-status {font-size:13px; color:var(--blue); font-weight:550}
+#study #align-demo p {font-size:13px; line-height:1.6}
+#study #align-demo .outline {padding:6px 11px}
+#study :is(.actions,.filters,.week-jump,.subhead,.repo-pills),#study #personal-form {display:flex; align-items:center; gap:8px}
 #study :is(.week-jump,.subhead) {justify-content:space-between; font-size:13px}
-#study .week-jump {margin-bottom:7px}
-#study .week-label {color:var(--blue); font-weight:650}
-#study .week-label span,#study .subhead>span {font-weight:400; color:var(--dim)}
-#study .arrow {border:1px solid var(--line); border-radius:8px; width:33px; height:31px; line-height:1; text-align:center; font-size:18px}
-#study :is(.arrow,.outline):hover:not(:disabled) {color:var(--blue); background:var(--tint)}
-#study #week-picker {display:none}
-#study .goal,#study .repo-item p {font-size:14px; color:var(--dim); margin-top:7px; line-height:1.75}
+#study .repo-item p {font-size:14px; color:var(--dim); margin-top:7px; line-height:1.75}
 #study .subhead {margin:22px 0 8px; flex-wrap:wrap}
 #study .task {display:flex; align-items:center; gap:7px; border-bottom:1px solid var(--line); font-size:14px}
 #study .task label {display:flex; align-items:flex-start; flex:1; gap:11px; padding:11px 0; cursor:pointer}
@@ -94,10 +127,14 @@
 #study #personal-form {margin-top:8px}
 #study #personal-task,#study .study-search {min-width:0; flex:1}
 #study .repo-pills,#study .actions {flex-wrap:wrap}
+#study .week-main .start-links {margin:18px 0 26px; gap:12px 17px; font-size:13px}
+#study .contents-entry {display:flex; justify-content:space-between; gap:12px; align-items:center; font-size:14px; padding:11px 0; border-bottom:1px solid var(--line)}
+#study .contents-entry small {font-size:12px; color:var(--dim); white-space:nowrap}
+.post-block:has(#study),.post-body:has(#study) {visibility:visible!important; animation:none!important; opacity:1!important; transform:none!important}
 #study .repo-pills a {background:var(--pale); color:var(--ink); border:1px solid var(--line); font-size:13px; padding:6px 11px; border-radius:8px; font-weight:550}
 #study .repo-pills a span {color:var(--dim)}
 #study .repo-pills a:hover {text-decoration:none; background:var(--tint); color:var(--blue)}
-#study :is(textarea,input:not([type=checkbox]),select:not(#study-plan)) {background:var(--card); border:1px solid var(--line); border-radius:9px; padding:9px 12px; color:var(--ink); font-size:14px}
+#study :is(textarea,input:not([type=checkbox]),select) {background:var(--card); border:1px solid var(--line); border-radius:9px; padding:9px 12px; color:var(--ink); font-size:14px}
 #study :is(input,textarea)::placeholder {color:var(--dim); opacity:.9}
 #study textarea {display:block; resize:vertical; width:100%; min-height:116px; max-height:70vh; line-height:1.8; background:var(--pale)}
 #study textarea:focus {background:var(--card)}
@@ -127,48 +164,42 @@
   #study {--ink:#e0e7f4; --dim:#acb9ce; --line:#3a475b; --pale:#232f42; --card:#192230; --blue:#93beff; --tint:#243f64; --teal:#64dcca; --warning:#ffbf80; color-scheme:dark}
 }
 @container learn (max-width:750px) {
-  #study .week-layout {gap:20px; grid-template-columns:200px minmax(0,1fr)}
-  #study .week-rows button {padding:11px 6px; font-size:12px}
-  #study .study-cover {padding:24px}
-  #study .cover-content {max-width:64%}
-  #study .study-graphic {width:39%}
+  #study .week-layout {gap:22px; grid-template-columns:204px minmax(0,1fr)}
+  #study .week-rows a {padding:9px 6px}
+  #study .route-list a {font-size:13px}
+  #study .study-cover {padding:20px 24px}
 }
 @container learn (max-width:635px) {
   #study .week-layout {display:block}
-  #study .week-rail,#study .week-label {display:none}
-  #study #week-picker {display:block; flex:1; min-width:0; padding:8px 6px; font-size:14px}
-  #study .arrow {width:37px; height:39px}
-  #study .week-jump {margin-bottom:14px}
-  #study .week-jump .actions {flex-wrap:nowrap; gap:4px}
-  #study .study-nav {gap:clamp(12px,4.5cqw,22px); margin-bottom:17px}
+  #study .week-rail {position:static; max-height:none; padding:8px; margin-bottom:20px}
+  #study .directory>summary {padding:4px 8px; font-size:14px; color:var(--ink)}
+  #study .directory[open]>summary {padding-bottom:12px}
+  #study .week-rows a {font-size:14px; padding:10px 14px}
+  #study .week-main h2 {font-size:22px}
+  #study .study-nav {gap:clamp(12px,4.5cqw,22px); margin-bottom:15px}
   #study .study-nav button {font-size:14px; padding:14px 0 11px}
-  #study .study-cover {border-radius:13px; padding:20px}
-  #study h1 {font-size:26px}
-  #study h2 {font-size:20px}
-  #study .cover-content {max-width:76%}
-  #study .plan-choice {margin:6px 0 12px}
-  #study .plan-choice select {font-size:14px; padding-right:16px}
-  #study .study-graphic {width:40%; right:-3%; bottom:-19px}
-  #study progress {width:84%}
+  #study .study-cover {border-radius:13px; padding:17px 19px}
+  #study h1 {font-size:24px}
+  #study .cover-content p {font-size:13px; margin-top:5px}
+  #study .study-graphic {width:31%; right:-1%}
   #study :is(input:not([type=checkbox]),textarea) {font-size:16px}
   #study .filters {flex-wrap:wrap}
   #study .filters .study-search {flex-basis:145px}
+  #study .start-links .primary {padding:8px 12px}
 }
 @container learn (max-width:410px) {
-  #study .study-cover {padding:17px}
-  #study .cover-content {max-width:100%}
-  #study .study-graphic {width:37%; top:48%; bottom:1%; right:-3%}
-  #study progress {width:66%}
-  #study .study-stats {gap:7px; font-size:12px}
-  #study .plan-choice select {font-size:13px}
+  #study .study-cover {padding:15px 16px}
+  #study .week-main .start-links {display:grid; grid-template-columns:auto auto auto; justify-content:start}
+  #study .start-links .primary {grid-column:1/-1; justify-self:start}
   #study .study-nav {gap:3.8cqw}
   #study #study-backup svg {display:none}
   #study #save-state {font-size:12px}
+  #study .week-main .start-links {gap:10px 12px}
+  #study .track {gap:1px}
+  #study .track span {font-size:11px}
 }
-@container learn (max-width:300px) {
+@container learn (max-width:315px) {
   #study .study-nav button {font-size:12px}
   #study .study-graphic {display:none}
-  #study progress {width:100%}
-  #study .study-stats {flex-wrap:wrap}
-  #study .week-jump .actions {display:none}
+  #study .cover-content {max-width:100%}
 }
