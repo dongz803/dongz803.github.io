@@ -1,10 +1,10 @@
-<link rel="stylesheet" href="/learn/style.css?v=2">
+<link rel="stylesheet" href="/learn/style.css?v=3">
 <div id="study" lang="zh-CN" data-plan="<%= plan.id %>" data-lesson="<%= lesson?.id %>">
   <header class="study-cover">
     <div class="study-graphic" aria-hidden="true"></div>
     <div class="cover-content">
       <h1><a href="/learn/">学习空间</a></h1>
-      <p>从强化学习出发，练习抓取与插入，再进阶到 VLA。</p>
+      <p><%= plan.caption %></p>
     </div>
   </header>
   <nav class="study-nav" aria-label="学习空间">
@@ -142,4 +142,4 @@
     <div class="actions end"><button id="close-dialog" class="outline">关闭</button><button id="restore-json" class="primary" hidden>确认替换本地记录</button></div>
   </dialog>
 </div>
-<script type="module" src="/learn/study.js?v=2"></script>
+<script type="module" src="/learn/study.js?v=3"></script>

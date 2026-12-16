@@ -33,6 +33,17 @@ hexo.extend.generator.register('learning', function (locals) {
       const contents = url === '/learn/rl/';
       const title = contents ? '全书目录 · ' + plan.title : lesson ? lesson.label + ' ' + lesson.title + ' · ' + plan.title : plan.title + ' · 学习空间';
       const content = this.render.renderSync({path: template}, {plans, plan, lesson, contents});
+      // The VLA units previously lived under /lab/. Keep bookmarks and note anchors working.
+      if (lesson && plan.id === 'vla') {
+        pages.push({
+          path: 'learn/lab/' + lesson.id + '/index.html',
+          data: `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+            <title>VLA 专题 · 学习空间</title><link rel="canonical" href="${this.config.url}${url}">
+            <script>location.replace('${url}' + location.search + location.hash)</script>
+            <noscript><meta http-equiv="refresh" content="0; url=${url}"></noscript></head>
+            <body><a href="${url}">打开 VLA 专题课程</a> · <a href="/learn/">学习空间</a></body></html>`
+        });
+      }
       pages.push({path: url.slice(1) + 'index.html', layout: ['page'], data: {
         __page: true, title, description: lesson ? lesson.goal : plan.intro, content,
         permalink: this.config.url + url, comments: false, header: false, toc: {enable: false}

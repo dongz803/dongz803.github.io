@@ -1,4 +1,4 @@
-import { plans } from './catalog.js?v=2';
+import { plans } from './catalog.js?v=3';
 import { projects } from './plans.js?v=2';
 
 const root = document.querySelector('#study');
@@ -16,7 +16,7 @@ const lesson = lookup.get(root.dataset.lesson);
 // Keep the retired lessons out of the syllabus without discarding old backups.
 const archive = new Map([['jacobian','原控制计划 · 第 1 周'], ['servo','原控制计划 · 第 2 周']]);
 const initial = () => ({
-  version: 2, plan: 'rl',
+  version: 3, plan: 'rl',
   at: Object.fromEntries(planList.map(([id,p]) => [id,p.weeks[0].id])),
   entries: {}
 });
@@ -33,11 +33,18 @@ function validate(data) {
   function check(ok) { if (!ok) throw new Error('备份内容不完整或版本不兼容。'); }
   const clean = initial();
   const legacy = data?.version === 1;
-  check((legacy || data?.version === 2) && typeof data.plan === 'string' && Object.hasOwn(plans,data.plan));
+  check([1, 2, 3].includes(data?.version) && typeof data.plan === 'string' && Object.hasOwn(plans,data.plan));
+  const combined = data.version < 3;
   clean.plan = legacy ? 'rl' : data.plan;
   for (const [id] of planList) {
-    if (legacy && id === 'rl') continue;
+    if ((legacy && id === 'rl') || (combined && id === 'vla')) continue;
     const at = data.at?.[id];
+    // Earlier versions had one bookmark for both the RL lab and VLA.
+    if (combined && id === 'long' && lookup.get(at)?.plan === 'vla') {
+      clean.at.vla = at;
+      if (data.plan === 'long') clean.plan = 'vla';
+      continue;
+    }
     if (id === 'control' && archive.has(at)) continue;
     check(lookup.get(at)?.plan === id);
     clean.at[id] = at;
@@ -56,6 +63,16 @@ function validate(data) {
     });
     check(e.done.every(t => ids.has(t)));
     clean.entries[id] = {extra, note:e.note, edited:e.edited, done:[...new Set(e.done)]};
+  }
+  // Recover the other route from the last edited note, or the last practiced unit.
+  if (combined) {
+    const other = lookup.get(data.at.long).plan === 'vla' ? 'long' : 'vla';
+    const candidates = plans[other].weeks.filter(w => {
+      const e = clean.entries[w.id];
+      return e && (e.note.trim() || e.done.length || e.extra.length);
+    });
+    const recent = candidates.sort((a,b) => clean.entries[a.id].edited - clean.entries[b.id].edited).pop();
+    if (recent) clean.at[other] = recent.id;
   }
   return clean;
 }
@@ -195,43 +212,53 @@ function renderLesson() {
 function searchBox(placeholder) {
   return `<input type="search" class="study-search" aria-label="${placeholder}" placeholder="${placeholder}">`;
 }
+function routeFilter() {
+  return `<select id="route-filter" aria-label="按学习路线筛选">
+    <option value="">全部路线</option>${planList.map(([id,p]) => `<option value="${id}">${p.short}</option>`).join('')}</select>`;
+}
 function renderProjects() {
   const groups = [...new Set(Object.values(projects).map(p => p[2]))];
-  view.innerHTML = `<div class="filters">${searchBox('搜索项目、技术或用途')}<select id="study-group" aria-label="项目分类">
+  view.innerHTML = `<div class="filters">${searchBox('搜索项目、技术或用途')}${routeFilter()}<select id="study-group" aria-label="项目分类">
     <option value="">全部方向</option>${groups.map(group=>`<option>${group}</option>`).join('')}</select></div>
     <div class="list-meta" role="status"></div><div class="repo-grid"></div>`;
   function apply() {
     const query = $('.study-search').value.trim().toLowerCase();
     const category = $('#study-group').value;
-    const matches = Object.entries(projects).filter(([,p]) =>
+    const route = $('#route-filter').value;
+    const matches = Object.entries(projects).filter(([id,p]) =>
+      (!route || plans[route].weeks.some(w => w.refs.includes(id))) &&
       (!category || p[2] === category) && p.join(' ').toLowerCase().includes(query));
     $('.list-meta').textContent = matches.length + ' 个开源项目';
     $('.repo-grid').innerHTML = matches.map(([id,[name,repo,group,summary]]) => {
       const related = weeks.filter(w => w.refs.includes(id));
       const refs = planList.map(([p]) => {
+        if (route && route !== p) return '';
         const found = related.filter(w=>w.plan===p);
         if (!found.length) return '';
         const target = found.find(w => w.id === state.at[p]) || found[0];
-        return jump(target, ({rl:'教材', control:'车臂', long:'实践'})[p]+' · '+target.label);
+        return jump(target, ({rl:'教材', control:'车臂', long:'强化学习', vla:'VLA'})[p]+' · '+target.label);
       });
       return `<article class="repo-item"><div class="subhead"><h3>${repoLink(id)}</h3><span>${group}</span></div>
         <div class="origin-name">${repo}</div><p>${summary}</p><div class="actions">${refs.join('')}</div></article>`;
     }).join('') || '<div class="no-records">没有找到匹配的项目，请换个关键词。</div>';
   }
   $('.study-search').oninput = apply;
+  $('#route-filter').onchange = apply;
   $('#study-group').onchange = apply;
   apply();
 }
 function renderNotes() {
-  const current = lesson || lookup.get(state.at[root.dataset.plan]);
-  view.innerHTML = `<div class="filters">${searchBox('搜索章节和每周笔记')}<a class="primary" href="${current.url}#week-note" id="write-note">写笔记</a></div>
+  view.innerHTML = `<div class="filters">${searchBox('搜索章节和每周笔记')}${routeFilter()}<a class="primary" id="write-note">写笔记</a></div>
     <div class="list-meta" role="status"></div><div id="note-results"></div><div id="old-notes"></div>`;
   function apply() {
     const query = $('.study-search').value.trim().toLowerCase();
-    const found = weeks.filter(w => state.entries[w.id]?.note.trim() &&
+    const route = $('#route-filter').value;
+    const current = (lesson && (!route || route === lesson.plan)) ? lesson : lookup.get(state.at[route || root.dataset.plan]);
+    $('#write-note').href = current.url + '#week-note';
+    const found = weeks.filter(w => (!route || w.plan === route) && state.entries[w.id]?.note.trim() &&
       [plans[w.plan].title,w.title,w.short,w.label,entry(w).note].join(' ').toLowerCase().includes(query))
       .sort((a,b) => entry(b).edited-entry(a).edited);
-    const retired = [...archive].filter(([id,name]) => {
+    const retired = route && route !== 'control' ? [] : [...archive].filter(([id,name]) => {
       const e = state.entries[id];
       return e && (e.note.trim() || e.extra.length || e.done.length) &&
         [name, e.note, ...e.extra.map(t=>t.title)].join(' ').toLowerCase().includes(query);
@@ -249,6 +276,7 @@ function renderNotes() {
     }).join('');
   }
   $('.study-search').oninput = apply;
+  $('#route-filter').onchange = apply;
   apply();
 }
 function render() {

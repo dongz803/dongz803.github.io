@@ -328,8 +328,26 @@ long:
   example: 停车后旧目标不再可靠，先重新观察。若目标丢失，记录从哪一步恢复以及是否最终到位。
   question: 单段回放都成功，能否推出整个流程成功？
   answer: 连续运行会累积误差，还要用从头到尾的独立试次验证。
+- id: nav
+  short: 导航与停靠
+  title: 从不同起点到达同一工位
+  goal: 后续选学。使用已有地图做仿真，暂不依赖实车。
+  tasks:
+  - 理解初始定位、路径规划与局部避障。
+  - 记录两次停车的平面与航向误差。
+  - 区分定位误差与实际停车误差。
+  refs:
+  - nav
+  reading:
+  - Nav2 入门
+  - https://docs.nav2.org/rolling/getting_started/quickstart/quickstart/
+  knowledge: 此项选学。使用现有仿真地图，区分系统估计的位置、规划目标和真实停车位置。
+  example: 从不同起点到达同一工位，记录停稳后的平面偏差和朝向偏差，再观察抓取可达性。
+  question: 系统提示已到达，是否代表工件必然可抓？
+  answer: 到达条件只约束底盘目标，还需核实视野、机械臂可达性和间隙。
+vla:
 - id: act
-  short: 动作序列
+  short: ACT 动作序列
   title: 理解 ACT 如何预测一段动作
   goal: 把观测历史、未来预测和实际执行分别画在时间线上。
   tasks:
@@ -434,20 +452,3 @@ long:
   example: 同一指令换视角，再固定视角换指令。记录选择、到位、延迟和失败阶段，保留原始分母。
   question: 如何区分语言选择失败和操作执行失败？
   answer: 先记录模型选择的目标，再看是否完成取放。选对但未到位与选错目标应分别统计。
-- id: nav
-  short: 导航与停靠
-  title: 从不同起点到达同一工位
-  goal: 后续选学。使用已有地图做仿真，暂不依赖实车。
-  tasks:
-  - 理解初始定位、路径规划与局部避障。
-  - 记录两次停车的平面与航向误差。
-  - 区分定位误差与实际停车误差。
-  refs:
-  - nav
-  reading:
-  - Nav2 入门
-  - https://docs.nav2.org/rolling/getting_started/quickstart/quickstart/
-  knowledge: 此项选学。使用现有仿真地图，区分系统估计的位置、规划目标和真实停车位置。
-  example: 从不同起点到达同一工位，记录停稳后的平面偏差和朝向偏差，再观察抓取可达性。
-  question: 系统提示已到达，是否代表工件必然可抓？
-  answer: 到达条件只约束底盘目标，还需核实视野、机械臂可达性和间隙。
